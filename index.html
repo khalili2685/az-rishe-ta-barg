@@ -1,6 +1,16 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl" data-theme="day">
 <head>
+  <script>
+    if (
+      location.protocol.startsWith('http') &&
+      !/^(127\.0\.0\.1|localhost)$/.test(location.hostname) &&
+      !location.search.includes('desktop=1') &&
+      (/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || window.innerWidth <= 820)
+    ) {
+      location.replace('mobile.html' + location.search + location.hash);
+    }
+  </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>از ریشه تا برگ | نرم‌افزار خودآموز علوم تجربی پنجم</title>
