@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl" data-theme="day">
 <head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>از ریشه تا برگ | نرم‌افزار خودآموز علوم تجربی پنجم</title>
+
+  <!-- تشخیص خودکار موبایل روی وب (بدون اثر روی نسخه ویندوز آفلاین/exe) -->
   <script>
     if (
       location.protocol.startsWith('http') &&
@@ -11,21 +16,30 @@
       location.replace('mobile.html' + location.search + location.hash);
     }
   </script>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>از ریشه تا برگ | نرم‌افزار خودآموز علوم تجربی پنجم</title>
 
-  <!-- فونت استاندارد و خوانای وزیرمتن (Vazirmatn) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-
+  <!-- پیش‌بارگذاری سریع فونت محلی وزیرمتن بدون منتظر ماندن برای سرورهای بیرونی -->
+  <link rel="preload" href="media/Vazirmatn.woff2" as="font" type="font/woff2" crossorigin />
   <style>
+    @font-face {
+      font-family: 'VazirmatnLocal';
+      src: url('media/Vazirmatn.woff2') format('woff2'),
+           url('media/Vazirmatn[wght].woff2') format('woff2'),
+           url('media/Vazirmatn%5Bwght%5D.woff2') format('woff2'),
+           url('Vazirmatn.woff2') format('woff2'),
+           url('Vazirmatn[wght].woff2') format('woff2'),
+           url('media/Vazirmatn.ttf') format('truetype'),
+           url('media/Vazirmatn-VariableFont_wght.ttf') format('truetype'),
+           local('Vazirmatn');
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: swap;
+    }
+
     /* ==========================================================================
        ۱. رنگ‌بندی شاد با کنتراست بالا (روز و شب) — فقط فونت وزیرمتن
        ========================================================================== */
     :root {
-      --font-main: 'Vazirmatn', Tahoma, sans-serif;
+      --font-main: 'VazirmatnLocal', 'Vazirmatn', Tahoma, sans-serif;
       --bg-page: linear-gradient(155deg, #e5f9eb 0%, #f6fef4 52%, #e0f3fc 100%);
       --bg-card: #ffffff;
       --bg-soft: #f0faf2;
@@ -156,6 +170,9 @@
       transform: scale(1.06);
       visibility: hidden;
       pointer-events: none;
+    }
+    .splash-screen.hidden, .splash-screen.hidden *, .page:not(.active) * {
+      animation-play-state: paused !important;
     }
 
     .splash-sun-rays {
@@ -1899,10 +1916,10 @@
               <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
             </div>
             <div style="width:min(540px, 100%);">
-              <audio id="podAudioPlayer" controls style="width:100%;">
-                <source src="media/notebook-podcast.mp3" type="audio/mpeg"/>
-                <source src="media/notebook-podcast.wav" type="audio/wav"/>
-                <source src="media/notebook-podcast.m4a" type="audio/mp4"/>
+              <audio id="podAudioPlayer" controls preload="none" style="width:100%;">
+                <source data-src="media/notebook-podcast.mp3" type="audio/mpeg"/>
+                <source data-src="media/notebook-podcast.wav" type="audio/wav"/>
+                <source data-src="media/notebook-podcast.m4a" type="audio/mp4"/>
               </audio>
               <div id="podFallbackBox" style="display:none; margin-top:10px;">
                 <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:8px;">فایل صوتی در مسیر <span class="path-code">media/notebook-podcast.mp3</span> یافت نشد.</p>
@@ -1912,9 +1929,9 @@
           </div>
 
           <div id="lessonVidPane" class="spotlight-media-frame" style="display:none;">
-            <video id="lessonVideoPlayer" controls playsinline>
-              <source src="media/notebook-video.mp4" type="video/mp4"/>
-              <source src="media/notebook-video.webm" type="video/webm"/>
+            <video id="lessonVideoPlayer" controls playsinline preload="none">
+              <source data-src="media/notebook-video.mp4" type="video/mp4"/>
+              <source data-src="media/notebook-video.webm" type="video/webm"/>
             </video>
             <div id="lessonVidFallback" style="display:none; padding:12px; text-align:center;">
               <div style="font-size:2.5rem; margin-bottom:6px;">🎬</div>
@@ -1940,7 +1957,7 @@
           </div>
 
           <div class="pdf-frame-wrap">
-            <iframe src="media/book.pdf#toolbar=1&view=FitH" title="فایل کتاب درسی علوم پنجم - درس از ریشه تا برگ"></iframe>
+            <iframe id="bookPdfFrame" data-src="media/book.pdf#toolbar=1&view=FitH" loading="lazy" title="فایل کتاب درسی علوم پنجم - درس از ریشه تا برگ"></iframe>
           </div>
 
           <div class="action-dock">
@@ -2347,8 +2364,22 @@
     }
 
     /* ==================== ورود، تم و ناوبری ۲۲ صفحه ==================== */
-    function enterApp() { sfx('win'); document.getElementById('splashScreen').classList.add('hidden'); }
-    function replaySplash() { toggleDrawer(false); sfx('click'); document.getElementById('splashScreen').classList.remove('hidden'); }
+    let splashHideTimer = null;
+    function enterApp() {
+      sfx('win');
+      const sp = document.getElementById('splashScreen');
+      sp.classList.add('hidden');
+      clearTimeout(splashHideTimer);
+      splashHideTimer = setTimeout(() => { if (sp.classList.contains('hidden')) sp.style.display = 'none'; }, 620);
+    }
+    function replaySplash() {
+      toggleDrawer(false); sfx('click');
+      clearTimeout(splashHideTimer);
+      const sp = document.getElementById('splashScreen');
+      sp.style.display = 'flex';
+      void sp.offsetWidth;
+      sp.classList.remove('hidden');
+    }
 
     function applyTheme() {
       document.documentElement.setAttribute('data-theme', state.theme);
@@ -2414,9 +2445,11 @@
       document.getElementById('nextPageBtn').disabled = idx === PAGES_META.length - 1;
       document.getElementById('topProgressFill').style.width = `${((idx + 1) / PAGES_META.length) * 100}%`;
       save();
+      ensurePageMediaLoaded(idx);
       if (idx === 18 && !jg.running) drawJourneyIdle();
       if (idx === 19) renderQuizQuestion();
       if (idx === 20) renderReport();
+      if (idx === 21) initCreatorPhoto();
     }
     const stepPage = d => goToPage(state.page + d);
 
@@ -2519,12 +2552,14 @@
         const vid = document.createElement('video');
         vid.controls = true;
         vid.playsInline = true;
+        vid.preload = 'metadata';
         vid.src = src;
         vid.onerror = showFallback;
         container.appendChild(vid);
       } else {
         const img = document.createElement('img');
         img.alt = meta.title;
+        img.decoding = 'async';
         const candidates = manualMediaUrls[key] ? [manualMediaUrls[key]] : [meta.file, ...(meta.alts || [])];
         let attempt = 0;
         img.onerror = () => {
@@ -2538,16 +2573,54 @@
       }
     }
 
+    const PAGE_MEDIA_MAP = {
+      2: 'introGardenVideo',
+      5: 'rootHairImg',
+      8: 'xylemAnimVideo',
+      10: 'flowerDyeVideo',
+      12: 'stomataAnimVideo',
+      14: 'stomataImg'
+    };
+    const mountedStages = {};
+    let podLoaded = false, lessonVidLoaded = false, pdfFrameLoaded = false, creatorPhotoLoaded = false;
+
+    function hydrateMediaSources(el) {
+      el.querySelectorAll('source[data-src]').forEach(s => {
+        s.setAttribute('src', s.getAttribute('data-src'));
+        s.removeAttribute('data-src');
+      });
+      el.load();
+    }
+
+    function ensurePageMediaLoaded(idx) {
+      const key = PAGE_MEDIA_MAP[idx];
+      if (key && !mountedStages[key]) {
+        mountedStages[key] = true;
+        mountDedicatedMediaStage(key);
+      }
+      if (idx === 16 && !podLoaded) {
+        podLoaded = true;
+        hydrateMediaSources(document.getElementById('podAudioPlayer'));
+      }
+      if (idx === 17 && !pdfFrameLoaded) {
+        pdfFrameLoaded = true;
+        const fr = document.getElementById('bookPdfFrame');
+        if (fr && fr.dataset.src) fr.src = fr.dataset.src;
+      }
+    }
+
     function loadManualMedia(e, key) {
       const f = e.target.files[0]; if (!f) return;
       const url = URL.createObjectURL(f);
       if (key === 'podcast') {
+        podLoaded = true;
         const p = document.getElementById('podAudioPlayer');
         p.src = url; p.style.display = 'block';
         document.getElementById('podFallbackBox').style.display = 'none';
         p.play().catch(() => {});
         toast('🎙️ پادکست بارگذاری شد!');
       } else if (key === 'lessonVideo') {
+        lessonVidLoaded = true;
         const v = document.getElementById('lessonVideoPlayer');
         v.src = url; v.style.display = 'block';
         document.getElementById('lessonVidFallback').style.display = 'none';
@@ -2556,6 +2629,7 @@
         toast('🎬 فیلم آموزشی بارگذاری شد!');
       } else {
         manualMediaUrls[key] = url;
+        mountedStages[key] = true;
         mountDedicatedMediaStage(key);
         toast('✅ فایل رسانه بارگذاری شد!');
       }
@@ -2567,11 +2641,13 @@
       document.getElementById('lessonVidPane').style.display = tab === 'video' ? 'flex' : 'none';
       document.getElementById('tabPod').classList.toggle('active', tab === 'podcast');
       document.getElementById('tabVid').classList.toggle('active', tab === 'video');
+      if (tab === 'video' && !lessonVidLoaded) {
+        lessonVidLoaded = true;
+        hydrateMediaSources(document.getElementById('lessonVideoPlayer'));
+      }
     }
 
     function initAllMedia() {
-      Object.keys(MEDIA_META).forEach(mountDedicatedMediaStage);
-
       const pod = document.getElementById('podAudioPlayer');
       pod.addEventListener('play', () => document.getElementById('podWaves').classList.add('playing'));
       pod.addEventListener('pause', () => document.getElementById('podWaves').classList.remove('playing'));
@@ -2579,6 +2655,7 @@
       const podSources = pod.querySelectorAll('source');
       let podErr = 0;
       podSources.forEach(s => s.addEventListener('error', () => {
+        if (!podLoaded) return;
         podErr++;
         if (podErr >= podSources.length) { pod.style.display = 'none'; document.getElementById('podFallbackBox').style.display = 'block'; }
       }));
@@ -2587,6 +2664,7 @@
       const lvSources = lv.querySelectorAll('source');
       let lvErr = 0;
       lvSources.forEach(s => s.addEventListener('error', () => {
+        if (!lessonVidLoaded) return;
         lvErr++;
         if (lvErr >= lvSources.length) {
           lv.style.display = 'none';
@@ -2594,6 +2672,25 @@
           document.getElementById('lessonVidFallback').style.display = 'block';
         }
       }));
+    }
+
+    function ensureFontFallbackAndSW() {
+      if (location.protocol.startsWith('http') && document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+          const loaded = Array.from(document.fonts).some(f => f.family.replace(/['"]/g, '') === 'VazirmatnLocal' && f.status === 'loaded');
+          if (!loaded && !document.getElementById('gfFallback')) {
+            const lk = document.createElement('link');
+            lk.id = 'gfFallback'; lk.rel = 'stylesheet';
+            lk.href = 'https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap';
+            document.head.appendChild(lk);
+          }
+        });
+      }
+      if ('serviceWorker' in navigator && location.protocol === 'https:') {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('sw.js').catch(() => {});
+        });
+      }
     }
 
     /* ==================== مودال‌ها ==================== */
@@ -2671,8 +2768,10 @@
     }
 
     function initCreatorPhoto() {
+      if (creatorPhotoLoaded) return;
       const wrap = document.getElementById('creatorPhotoWrap');
       if (!wrap) return;
+      creatorPhotoLoaded = true;
       const candidates = ['media/creator-photo.jpg', 'media/creator-photo.jpeg', 'media/creator-photo.png', 'media/creator-photo.webp'];
       let i = 0;
       const img = new Image();
@@ -2844,7 +2943,7 @@
       if (jg.progress >= 88) {
         const gateY = ((jg.progress - 88) / 12) * 245;
         ctx.fillStyle = 'rgba(132, 204, 22, 0.35)'; ctx.fillRect(34, gateY - 24, c.width - 68, 48);
-        ctx.fillStyle = '#fef08a'; ctx.font = 'bold 19px Vazirmatn, Tahoma'; ctx.textAlign = 'center';
+        ctx.fillStyle = '#fef08a'; ctx.font = 'bold 19px VazirmatnLocal, Vazirmatn, Tahoma'; ctx.textAlign = 'center';
         ctx.fillText('🌬️ خط پایان: روزنه‌ی برگ! 🍃', c.width / 2, gateY + 6);
       }
 
@@ -2865,7 +2964,7 @@
       }
 
       jg.floats.forEach(f => {
-        ctx.globalAlpha = Math.min(1, f.life); ctx.font = 'bold 16px Vazirmatn, Tahoma'; ctx.textAlign = 'center';
+        ctx.globalAlpha = Math.min(1, f.life); ctx.font = 'bold 16px VazirmatnLocal, Vazirmatn, Tahoma'; ctx.textAlign = 'center';
         ctx.fillStyle = '#000'; ctx.fillText(f.text, f.x + 1, f.y + 1); ctx.fillStyle = f.color; ctx.fillText(f.text, f.x, f.y);
       });
       ctx.globalAlpha = 1;
@@ -2882,15 +2981,15 @@
       ctx.fillStyle = 'rgba(7, 22, 16, 0.82)'; ctx.fillRect(0, 0, c.width, c.height); ctx.textAlign = 'center';
       if (won) {
         jg.score += Math.ceil(jg.timeLeft) * 3; updateJourneyHud(); sfx('win');
-        ctx.fillStyle = '#4ade80'; ctx.font = 'bold 25px Vazirmatn, Tahoma'; ctx.fillText('🎉 هورا! از ریشه تا برگ رسیدی! 🌸', c.width / 2, 125);
-        ctx.fillStyle = '#fef08a'; ctx.font = 'bold 18px Vazirmatn, Tahoma'; ctx.fillText(`امتیاز کل: ${toFa(jg.score)}  |  زمان باقی‌مانده: ${toFa(Math.ceil(jg.timeLeft))} ثانیه`, c.width / 2, 172);
-        ctx.fillStyle = '#e2e8f0'; ctx.font = '15px Vazirmatn, Tahoma'; ctx.fillText('قطره آب با کمک تار کشنده و آوندها به روزنه برگ رسید!', c.width / 2, 214);
+        ctx.fillStyle = '#4ade80'; ctx.font = 'bold 25px VazirmatnLocal, Vazirmatn, Tahoma'; ctx.fillText('🎉 هورا! از ریشه تا برگ رسیدی! 🌸', c.width / 2, 125);
+        ctx.fillStyle = '#fef08a'; ctx.font = 'bold 18px VazirmatnLocal, Vazirmatn, Tahoma'; ctx.fillText(`امتیاز کل: ${toFa(jg.score)}  |  زمان باقی‌مانده: ${toFa(Math.ceil(jg.timeLeft))} ثانیه`, c.width / 2, 172);
+        ctx.fillStyle = '#e2e8f0'; ctx.font = '15px VazirmatnLocal, Vazirmatn, Tahoma'; ctx.fillText('قطره آب با کمک تار کشنده و آوندها به روزنه برگ رسید!', c.width / 2, 214);
         if (!state.gameWon) { state.gameWon = true; addStars(30, 'پیروزی در مأموریت از ریشه تا برگ!'); }
       } else {
         sfx('err');
-        ctx.fillStyle = '#fca5a5'; ctx.font = 'bold 24px Vazirmatn, Tahoma'; ctx.fillText(jg.timeLeft <= 0 ? '⏱️ زمان مأموریت تمام شد!' : '💔 جان قطره آب تمام شد!', c.width / 2, 134);
-        ctx.fillStyle = '#fff'; ctx.font = 'bold 17px Vazirmatn, Tahoma'; ctx.fillText(`تا ${toFa(Math.floor(jg.progress))}٪ مسیر (${STAGE_INFO[jg.stage].name}) پیش رفتی!`, c.width / 2, 180);
-        ctx.fillStyle = '#fde047'; ctx.font = '15px Vazirmatn, Tahoma'; ctx.fillText('دوباره تلاش کن و این بار به روزنه برگ برس! 💧', c.width / 2, 222);
+        ctx.fillStyle = '#fca5a5'; ctx.font = 'bold 24px VazirmatnLocal, Vazirmatn, Tahoma'; ctx.fillText(jg.timeLeft <= 0 ? '⏱️ زمان مأموریت تمام شد!' : '💔 جان قطره آب تمام شد!', c.width / 2, 134);
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 17px VazirmatnLocal, Vazirmatn, Tahoma'; ctx.fillText(`تا ${toFa(Math.floor(jg.progress))}٪ مسیر (${STAGE_INFO[jg.stage].name}) پیش رفتی!`, c.width / 2, 180);
+        ctx.fillStyle = '#fde047'; ctx.font = '15px VazirmatnLocal, Vazirmatn, Tahoma'; ctx.fillText('دوباره تلاش کن و این بار به روزنه برگ برس! 💧', c.width / 2, 222);
       }
     }
 
@@ -2902,10 +3001,10 @@
       ctx.fillStyle = 'rgba(0,0,0,0.48)'; ctx.fillRect(36, 42, c.width - 72, c.height - 84);
       ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 3; ctx.strokeRect(36, 42, c.width - 72, c.height - 84);
       ctx.textAlign = 'center';
-      ctx.fillStyle = '#4ade80'; ctx.font = 'bold 23px Vazirmatn, Tahoma'; ctx.fillText('💧 مأموریت قطره آب: از ریشه تا برگ! 🌱', c.width / 2, 118);
-      ctx.fillStyle = '#fff'; ctx.font = '15.5px Vazirmatn, Tahoma'; ctx.fillText('قطره آب را در ۵۵ ثانیه از خاک و تار کشنده به آوندها و روزنه برگ برسان!', c.width / 2, 164);
-      ctx.fillStyle = '#fde047'; ctx.font = 'bold 15px Vazirmatn, Tahoma'; ctx.fillText('✨ مواد محلول و ⏱️ زمان اضافی بگیر  |  از 🪨 ✂️ 🧱 🧴 فرار کن!', c.width / 2, 206);
-      ctx.fillStyle = '#7dd3fc'; ctx.font = 'bold 17px Vazirmatn, Tahoma'; ctx.fillText('👆 روی «شروع مأموریت» یا همین کادر کلیک کن!', c.width / 2, 258);
+      ctx.fillStyle = '#4ade80'; ctx.font = 'bold 23px VazirmatnLocal, Vazirmatn, Tahoma'; ctx.fillText('💧 مأموریت قطره آب: از ریشه تا برگ! 🌱', c.width / 2, 118);
+      ctx.fillStyle = '#fff'; ctx.font = '15.5px VazirmatnLocal, Vazirmatn, Tahoma'; ctx.fillText('قطره آب را در ۵۵ ثانیه از خاک و تار کشنده به آوندها و روزنه برگ برسان!', c.width / 2, 164);
+      ctx.fillStyle = '#fde047'; ctx.font = 'bold 15px VazirmatnLocal, Vazirmatn, Tahoma'; ctx.fillText('✨ مواد محلول و ⏱️ زمان اضافی بگیر  |  از 🪨 ✂️ 🧱 🧴 فرار کن!', c.width / 2, 206);
+      ctx.fillStyle = '#7dd3fc'; ctx.font = 'bold 17px VazirmatnLocal, Vazirmatn, Tahoma'; ctx.fillText('👆 روی «شروع مأموریت» یا همین کادر کلیک کن!', c.width / 2, 258);
     }
 
     /* ==================== منطق صفحات تعاملی، آزمایشگاه‌ها، آزمون و کارنامه ==================== */
@@ -3224,7 +3323,7 @@
     window.addEventListener('DOMContentLoaded', () => {
       load(); applyTheme(); applyFontScale();
       syncWatchedButtons();
-      initCreatorPhoto();
+      ensureFontFallbackAndSW();
       document.getElementById('soundBtn').textContent = state.sound ? '🔊' : '🔇';
       document.getElementById('headerStars').textContent = toFa(state.stars);
       document.getElementById('nameInput').value = state.name || '';

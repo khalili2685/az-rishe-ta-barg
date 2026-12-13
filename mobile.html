@@ -6,10 +6,8 @@
   <meta name="theme-color" content="#1b9c52" />
   <title>از ریشه تا برگ | نسخه موبایل علوم تجربی پنجم</title>
 
-  <!-- فونت وزیرمتن: اولویت اول فایل آفلاین داخل پوشه media + پشتیبان خودکار آنلاین -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <!-- پیش‌بارگذاری سریع فونت محلی وزیرمتن بدون منتظر ماندن برای سرورهای بیرونی -->
+  <link rel="preload" href="media/Vazirmatn.woff2" as="font" type="font/woff2" crossorigin />
 
   <style>
     @font-face {
@@ -32,7 +30,7 @@
       --bg-card: #ffffff;
       --bg-soft: #f0faf2;
       --bg-elev: #e4f4e8;
-      --bg-nav: rgba(255, 255, 255, 0.96);
+      --bg-nav: #ffffff;
       --text-main: #123326;
       --text-muted: #426657;
       --border: #bfe2c9;
@@ -66,7 +64,7 @@
       --bg-card: #122924;
       --bg-soft: #193730;
       --bg-elev: #234a40;
-      --bg-nav: rgba(14, 33, 29, 0.97);
+      --bg-nav: #0e211d;
       --text-main: #f0fdf7;
       --text-muted: #a6d1c0;
       --border: #326054;
@@ -144,11 +142,11 @@
       background: linear-gradient(180deg, #0b132b 0%, #1e293b 56%, #14532d 56%, #0f3d21 68%, #4a2c16 68%, #281508 100%);
     }
     .splash-screen.hidden { opacity: 0; transform: scale(1.05); visibility: hidden; pointer-events: none; }
+    .splash-screen.hidden, .splash-screen.hidden *, .page:not(.active) * { animation-play-state: paused !important; }
     .splash-card {
       position: relative;
       z-index: 5;
       background: rgba(255, 255, 255, 0.95);
-      backdrop-filter: blur(12px);
       border: 3px solid #ffffff;
       border-radius: 28px;
       padding: 20px 18px;
@@ -182,7 +180,6 @@
       flex: 0 0 auto;
       z-index: 200;
       background: var(--bg-nav);
-      backdrop-filter: blur(10px);
       border-bottom: 2px solid var(--border);
       box-shadow: var(--shadow-sm);
       padding-top: env(safe-area-inset-top, 0px);
@@ -252,7 +249,6 @@
       inset: 0;
       z-index: 400;
       background: rgba(0, 0, 0, 0.52);
-      backdrop-filter: blur(4px);
       opacity: 0;
       visibility: hidden;
       transition: all 0.25s ease;
@@ -851,7 +847,6 @@
     .bottom-nav {
       flex: 0 0 auto;
       background: var(--bg-nav);
-      backdrop-filter: blur(10px);
       border-top: 2px solid var(--border);
       padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
     }
@@ -878,7 +873,7 @@
     }
 
     /* مودال‌ها و توست */
-    .modal-bg { position: fixed; inset: 0; z-index: 2200; background: rgba(0,0,0,0.68); backdrop-filter: blur(5px); display: none; align-items: center; justify-content: center; padding: 14px; }
+    .modal-bg { position: fixed; inset: 0; z-index: 2200; background: rgba(0,0,0,0.68); display: none; align-items: center; justify-content: center; padding: 14px; }
     .modal-bg.open { display: flex; }
     .modal-box { background: var(--bg-card); border: 3px solid var(--primary); border-radius: 22px; padding: 16px; width: 100%; max-width: 480px; max-height: 88dvh; overflow-y: auto; box-shadow: var(--shadow-lg); }
     .draw-canvas { border: 2px solid var(--border); border-radius: 14px; background: #fff; touch-action: none; width: 100%; display: block; }
@@ -1608,10 +1603,10 @@
               <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
             </div>
             <div style="width:100%;">
-              <audio id="podAudioPlayer" controls style="width:100%;">
-                <source src="media/notebook-podcast.mp3" type="audio/mpeg"/>
-                <source src="media/notebook-podcast.wav" type="audio/wav"/>
-                <source src="media/notebook-podcast.m4a" type="audio/mp4"/>
+              <audio id="podAudioPlayer" controls preload="none" style="width:100%;">
+                <source data-src="media/notebook-podcast.mp3" type="audio/mpeg"/>
+                <source data-src="media/notebook-podcast.wav" type="audio/wav"/>
+                <source data-src="media/notebook-podcast.m4a" type="audio/mp4"/>
               </audio>
               <div id="podFallbackBox" style="display:none; margin-top:8px;">
                 <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:8px;">فایل در <span class="path-code">media/notebook-podcast.mp3</span> یافت نشد.</p>
@@ -1620,9 +1615,9 @@
             </div>
           </div>
           <div id="lessonVidPane" class="media-frame" style="display:none;">
-            <video id="lessonVideoPlayer" controls playsinline>
-              <source src="media/notebook-video.mp4" type="video/mp4"/>
-              <source src="media/notebook-video.webm" type="video/webm"/>
+            <video id="lessonVideoPlayer" controls playsinline preload="none">
+              <source data-src="media/notebook-video.mp4" type="video/mp4"/>
+              <source data-src="media/notebook-video.webm" type="video/webm"/>
             </video>
             <div id="lessonVidFallback" style="display:none; padding:12px; text-align:center;">
               <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:8px;">فایل در <span class="path-code">media/notebook-video.mp4</span> یافت نشد.</p>
@@ -1902,8 +1897,7 @@
 
   <div class="toast" id="toastBox"></div>
 
-  <!-- کتابخانه سبک PDF.js برای نمایش بی‌نقص کتاب درسی در مرورگرهای اندروید -->
-  <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js" defer></script>
+  <!-- کتابخانه PDF.js فقط هنگام باز شدن صفحه کتاب درسی به صورت تنبل بارگذاری می‌شود -->
 
   <script>
     const MEDIA_META = {
@@ -2013,8 +2007,22 @@
     }
 
     /* ==================== ناوبری، تم، صدا و مقیاس متن ==================== */
-    function enterApp() { sfx('win'); document.getElementById('splashScreen').classList.add('hidden'); }
-    function replaySplash() { toggleDrawer(false); sfx('click'); document.getElementById('splashScreen').classList.remove('hidden'); }
+    let splashHideTimer = null;
+    function enterApp() {
+      sfx('win');
+      const sp = document.getElementById('splashScreen');
+      sp.classList.add('hidden');
+      clearTimeout(splashHideTimer);
+      splashHideTimer = setTimeout(() => { if (sp.classList.contains('hidden')) sp.style.display = 'none'; }, 540);
+    }
+    function replaySplash() {
+      toggleDrawer(false); sfx('click');
+      clearTimeout(splashHideTimer);
+      const sp = document.getElementById('splashScreen');
+      sp.style.display = 'flex';
+      void sp.offsetWidth;
+      sp.classList.remove('hidden');
+    }
 
     function applyTheme() {
       document.documentElement.setAttribute('data-theme', state.theme);
@@ -2100,10 +2108,12 @@
       document.getElementById('nextPageBtn').disabled = idx === PAGES_META.length - 1;
       document.getElementById('topProgressFill').style.width = `${((idx + 1) / PAGES_META.length) * 100}%`;
       save();
+      ensurePageMediaLoaded(idx);
       if (idx === 17) initPdfReader();
       if (idx === 18 && !jg.running) drawJourneyIdle();
       if (idx === 19) renderQuizQuestion();
       if (idx === 20) renderReport();
+      if (idx === 21) initCreatorPhoto();
     }
     const stepPage = d => goToPage(state.page + d);
 
@@ -2196,11 +2206,12 @@
       const src = manualMediaUrls[key] || meta.file;
       if (meta.type === 'video') {
         const vid = document.createElement('video');
-        vid.controls = true; vid.playsInline = true; vid.src = src; vid.onerror = showFallback;
+        vid.controls = true; vid.playsInline = true; vid.preload = 'metadata'; vid.src = src; vid.onerror = showFallback;
         container.appendChild(vid);
       } else {
         const img = document.createElement('img');
         img.alt = meta.title;
+        img.decoding = 'async';
         const candidates = manualMediaUrls[key] ? [manualMediaUrls[key]] : [meta.file, ...(meta.alts || [])];
         let attempt = 0;
         img.onerror = () => { attempt++; if (attempt < candidates.length) img.src = candidates[attempt]; else showFallback(); };
@@ -2210,17 +2221,50 @@
       }
     }
 
+    const PAGE_MEDIA_MAP = {
+      2: 'introGardenVideo',
+      5: 'rootHairImg',
+      8: 'xylemAnimVideo',
+      10: 'flowerDyeVideo',
+      12: 'stomataAnimVideo',
+      14: 'stomataImg'
+    };
+    const mountedStages = {};
+    let podLoaded = false, lessonVidLoaded = false, creatorPhotoLoaded = false;
+
+    function hydrateMediaSources(el) {
+      el.querySelectorAll('source[data-src]').forEach(s => {
+        s.setAttribute('src', s.getAttribute('data-src'));
+        s.removeAttribute('data-src');
+      });
+      el.load();
+    }
+
+    function ensurePageMediaLoaded(idx) {
+      const key = PAGE_MEDIA_MAP[idx];
+      if (key && !mountedStages[key]) {
+        mountedStages[key] = true;
+        mountDedicatedMediaStage(key);
+      }
+      if (idx === 16 && !podLoaded) {
+        podLoaded = true;
+        hydrateMediaSources(document.getElementById('podAudioPlayer'));
+      }
+    }
+
     function loadManualMedia(e, key) {
       const f = e.target.files[0]; if (!f) return;
       const url = URL.createObjectURL(f);
       if (key === 'podcast') {
+        podLoaded = true;
         const p = document.getElementById('podAudioPlayer'); p.src = url; p.style.display = 'block';
         document.getElementById('podFallbackBox').style.display = 'none'; p.play().catch(() => {});
       } else if (key === 'lessonVideo') {
+        lessonVidLoaded = true;
         const v = document.getElementById('lessonVideoPlayer'); v.src = url; v.style.display = 'block';
         document.getElementById('lessonVidFallback').style.display = 'none'; document.getElementById('lessonVidPane').classList.remove('empty-box');
         v.play().catch(() => {});
-      } else { manualMediaUrls[key] = url; mountDedicatedMediaStage(key); }
+      } else { manualMediaUrls[key] = url; mountedStages[key] = true; mountDedicatedMediaStage(key); }
       toast('✅ فایل رسانه بارگذاری شد!');
     }
 
@@ -2230,19 +2274,41 @@
       document.getElementById('lessonVidPane').style.display = tab === 'video' ? 'flex' : 'none';
       document.getElementById('tabPod').classList.toggle('active', tab === 'podcast');
       document.getElementById('tabVid').classList.toggle('active', tab === 'video');
+      if (tab === 'video' && !lessonVidLoaded) {
+        lessonVidLoaded = true;
+        hydrateMediaSources(document.getElementById('lessonVideoPlayer'));
+      }
     }
 
     function initAllMedia() {
-      Object.keys(MEDIA_META).forEach(mountDedicatedMediaStage);
       const pod = document.getElementById('podAudioPlayer');
       pod.addEventListener('play', () => document.getElementById('podWaves').classList.add('playing'));
       pod.addEventListener('pause', () => document.getElementById('podWaves').classList.remove('playing'));
       pod.addEventListener('ended', () => document.getElementById('podWaves').classList.remove('playing'));
       const ps = pod.querySelectorAll('source'); let pe = 0;
-      ps.forEach(s => s.addEventListener('error', () => { pe++; if (pe >= ps.length) { pod.style.display = 'none'; document.getElementById('podFallbackBox').style.display = 'block'; } }));
+      ps.forEach(s => s.addEventListener('error', () => { if (!podLoaded) return; pe++; if (pe >= ps.length) { pod.style.display = 'none'; document.getElementById('podFallbackBox').style.display = 'block'; } }));
       const lv = document.getElementById('lessonVideoPlayer');
       const ls = lv.querySelectorAll('source'); let le = 0;
-      ls.forEach(s => s.addEventListener('error', () => { le++; if (le >= ls.length) { lv.style.display = 'none'; document.getElementById('lessonVidPane').classList.add('empty-box'); document.getElementById('lessonVidFallback').style.display = 'block'; } }));
+      ls.forEach(s => s.addEventListener('error', () => { if (!lessonVidLoaded) return; le++; if (le >= ls.length) { lv.style.display = 'none'; document.getElementById('lessonVidPane').classList.add('empty-box'); document.getElementById('lessonVidFallback').style.display = 'block'; } }));
+    }
+
+    function ensureFontFallbackAndSW() {
+      if (location.protocol.startsWith('http') && document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+          const loaded = Array.from(document.fonts).some(f => f.family.replace(/['"]/g, '') === 'VazirmatnLocal' && f.status === 'loaded');
+          if (!loaded && !document.getElementById('gfFallback')) {
+            const lk = document.createElement('link');
+            lk.id = 'gfFallback'; lk.rel = 'stylesheet';
+            lk.href = 'https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap';
+            document.head.appendChild(lk);
+          }
+        });
+      }
+      if ('serviceWorker' in navigator && location.protocol === 'https:') {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('sw.js').catch(() => {});
+        });
+      }
     }
 
     function markMediaWatched(key) {
@@ -2261,24 +2327,44 @@
       });
     }
 
-    /* ==================== کتاب‌خوان داخلی PDF برای اندروید (PDF.js) ==================== */
+    /* ==================== کتاب‌خوان داخلی PDF برای اندروید (بارگذاری تنبل PDF.js) ==================== */
     let pdfDoc = null, pdfPageNum = 1, pdfLoading = false;
+    function loadPdfJsScript(onReady, onFail) {
+      if (typeof window.pdfjsLib !== 'undefined') { onReady(); return; }
+      let sc = document.getElementById('pdfJsLazyScript');
+      if (sc) {
+        sc.addEventListener('load', onReady, { once: true });
+        sc.addEventListener('error', onFail, { once: true });
+        return;
+      }
+      sc = document.createElement('script');
+      sc.id = 'pdfJsLazyScript';
+      sc.src = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js';
+      sc.onload = onReady;
+      sc.onerror = onFail;
+      document.head.appendChild(sc);
+    }
+
     function initPdfReader() {
       if (pdfDoc || pdfLoading) return;
       const showFallback = () => {
+        pdfLoading = false;
         document.getElementById('pdfCanvas').style.display = 'none';
         document.getElementById('pdfFallbackMsg').style.display = 'block';
         document.getElementById('pdfPageInfo').textContent = 'فایل PDF کتاب درسی';
         document.getElementById('pdfPrevBtn').disabled = true;
         document.getElementById('pdfNextBtn').disabled = true;
       };
-      if (typeof window.pdfjsLib === 'undefined') { showFallback(); return; }
       pdfLoading = true;
-      window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
-      window.pdfjsLib.getDocument('media/book.pdf').promise.then(doc => {
-        pdfDoc = doc; pdfLoading = false; pdfPageNum = 1;
-        renderPdfPage(pdfPageNum);
-      }).catch(() => { pdfLoading = false; showFallback(); });
+      document.getElementById('pdfPageInfo').textContent = 'در حال بارگذاری کتاب...';
+      loadPdfJsScript(() => {
+        if (typeof window.pdfjsLib === 'undefined') { showFallback(); return; }
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+        window.pdfjsLib.getDocument('media/book.pdf').promise.then(doc => {
+          pdfDoc = doc; pdfLoading = false; pdfPageNum = 1;
+          renderPdfPage(pdfPageNum);
+        }).catch(showFallback);
+      }, showFallback);
     }
 
     function renderPdfPage(num) {
@@ -2777,8 +2863,10 @@
     }
 
     function initCreatorPhoto() {
+      if (creatorPhotoLoaded) return;
       const wrap = document.getElementById('creatorPhotoWrap');
       if (!wrap) return;
+      creatorPhotoLoaded = true;
       const candidates = ['media/creator-photo.jpg', 'media/creator-photo.jpeg', 'media/creator-photo.png', 'media/creator-photo.webp'];
       let i = 0; const img = new Image(); img.alt = 'امیرعلی خلیلی';
       img.onload = () => { wrap.innerHTML = ''; wrap.appendChild(img); };
@@ -2790,7 +2878,7 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       load(); applyTheme(); applyFontScale();
-      syncWatchedButtons(); initCreatorPhoto();
+      syncWatchedButtons(); ensureFontFallbackAndSW();
       document.getElementById('soundBtn').textContent = state.sound ? '🔊 صدا: روشن' : '🔇 صدا: خاموش';
       document.getElementById('headerStars').textContent = toFa(state.stars);
       document.getElementById('nameInput').value = state.name || '';
